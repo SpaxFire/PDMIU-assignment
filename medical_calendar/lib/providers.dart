@@ -107,7 +107,7 @@ final onlineTodoProvider = FutureProvider<List<TodoItem>>((ref) async {
 
   debugPrint('Fetching to-do items...');
   final data = await _cachedLoadFromUrl(
-    'https://raw.githubusercontent.com/SpaxFire/PDMIU-assignment/refs/heads/main/test.json',
+    'https://raw.githubusercontent.com/SpaxFire/PDMIU-assignment/refs/heads/main/test.json?token=GHSAT0AAAAAADRTDBUTG6VJMVTNBZP746NQ2KUG4OQ',
     'todos.json',
   );
 
