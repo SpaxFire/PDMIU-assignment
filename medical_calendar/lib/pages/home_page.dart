@@ -1,124 +1,89 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:medical_calendar/widgets/todo_item_count_widget.dart';
+import 'package:table_calendar/table_calendar.dart';
 
-import '../models/custom_theme_data.dart';
-import '../providers.dart';
-import '../widgets/todo_item_viewer.dart';
-import 'online_todo_list_page.dart';
-import 'responsive_page.dart';
+import 'package:medical_calendar/models/event.dart';
+import 'package:medical_calendar/providers.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final focusedDay = ref.watch(focusedDayProvider);
+    final selectedDay = ref.watch(selectedDayProvider);
+    final rangeStart = ref.watch(rangeStartProvider);
+    final rangeEnd = ref.watch(rangeEndProvider);
+    final rangeMode = ref.watch(rangeSelectionModeProvider);
+    final calendarFormat = ref.watch(calendarFormatProvider);
+
+    final selectedEvents = ref.watch(selectedEventsProvider);
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(ref.watch(appNameProvider)),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.info),
-            onPressed: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (context) => ResponsivePage()));
+      appBar: AppBar(title: const Text('TableCalendar - Events')),
+      body: Column(
+        children: [
+          TableCalendar<Event>(
+            locale: "it_IT",
+            firstDay: DateTime.utc(2020, 1, 1),
+            lastDay: DateTime.utc(2030, 12, 31),
+            focusedDay: focusedDay,
+            calendarFormat: calendarFormat,
+            rangeSelectionMode: rangeMode,
+            selectedDayPredicate: (day) => isSameDay(selectedDay, day),
+            rangeStartDay: rangeStart,
+            rangeEndDay: rangeEnd,
+            startingDayOfWeek: StartingDayOfWeek.monday,
+            eventLoader: (day) {
+              final eventsMap = ref.read(monthEventsProvider);
+              return eventsMap[day] ?? [];
+            },
+            calendarStyle: const CalendarStyle(outsideDaysVisible: false),
+            onDaySelected: (selected, focused) {
+              if (!isSameDay(selectedDay, selected)) {
+                ref.read(selectedDayProvider.notifier).state = selected;
+                ref.read(focusedDayProvider.notifier).state = focused;
+
+                ref.read(rangeStartProvider.notifier).state = null;
+                ref.read(rangeEndProvider.notifier).state = null;
+                ref.read(rangeSelectionModeProvider.notifier).state = RangeSelectionMode.toggledOff;
+              }
+            },
+            onRangeSelected: (start, end, focused) {
+              ref.read(selectedDayProvider.notifier).state = null;
+              ref.read(focusedDayProvider.notifier).state = focused;
+              ref.read(rangeStartProvider.notifier).state = start;
+              ref.read(rangeEndProvider.notifier).state = end;
+              ref.read(rangeSelectionModeProvider.notifier).state = RangeSelectionMode.toggledOn;
+            },
+            onFormatChanged: (format) {
+              ref.read(calendarFormatProvider.notifier).state = format;
+            },
+            onPageChanged: (focused) {
+              ref.read(focusedDayProvider.notifier).state = focused;
+
+              // Warm up next & previous month's events
+              ref.read(monthEventsProvider);
             },
           ),
-          IconButton(
-            icon: Icon(Icons.refresh),
-            onPressed: () {
-              // Let's refresh the theme
-              final themeNotifier = ref.read(customThemeProvider.notifier);
-              themeNotifier.state = CustomThemeData.random();
-            },
+          const SizedBox(height: 8),
+          Expanded(
+            child: ListView.builder(
+              itemCount: selectedEvents.length,
+              itemBuilder: (context, index) {
+                return Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    border: Border.all(),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(title: Text(selectedEvents[index].title)),
+                );
+              },
+            ),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.add),
-        onPressed: () {
-          final todoItemList = ref.read(todoListProvider.notifier);
-          final newTodo = todoItemList.addRandomTodo();
-
-          debugPrint('Added new to-do item: $newTodo');
-        },
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(10),
-        child: SafeArea(
-          minimum: EdgeInsets.all(10),
-          child: Column(
-            children: [
-              Expanded(child: const _ResponsiveHomePageContent()),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(
-                        context,
-                      ).push(MaterialPageRoute(builder: (context) => OnlineTodoListPage()));
-                    },
-                    child: Text('Online To-Do List'),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(
-                        context,
-                      ).push(MaterialPageRoute(builder: (context) => ResponsivePage()));
-                    },
-                    child: Text('Responsive UI'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              TodoItemCountWidget(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// This internal widget handles the responsive layout of the home page's content.
-class _ResponsiveHomePageContent extends ConsumerWidget {
-  const _ResponsiveHomePageContent();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final todoList = ref.watch(todoListProvider);
-
-    // We use the LayoutBuilder widget, that will rebuild itself when the available
-    // space (provided by the parent widget in the form of constraints) changes.
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < 640) {
-          // Small screen layout, showing one single column in a ListView
-          return ListView.separated(
-            itemCount: todoList.length,
-            itemBuilder: (context, index) {
-              return TodoItemViewer(todoList[index]);
-            },
-            separatorBuilder: (context, index) => SizedBox(height: 20),
-          );
-        } else {
-          // Larger screen layout, showing a grid with two or more columns
-          return GridView.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount:
-                  constraints.maxWidth ~/ 320, // We start with at least two columns, 640 pixels or more
-              crossAxisSpacing: 20,
-              mainAxisSpacing: 20,
-              mainAxisExtent: 110,
-            ),
-            itemCount: todoList.length,
-            itemBuilder: (context, index) {
-              return TodoItemViewer(todoList[index]);
-            },
-          );
-        }
-      },
     );
   }
 }

@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:medical_calendar/providers.dart';
 import 'package:medical_calendar/pages/home_page.dart';
 
-import 'providers.dart';
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-void main() {
-  runApp(ProviderScope(child: const MainApp()));
+  await initializeDateFormatting();
+
+  runApp(const ProviderScope(child: MainApp()));
 }
 
 class MainApp extends ConsumerWidget {
@@ -13,14 +17,12 @@ class MainApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = ref.watch(customThemeProvider);
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Hello world',
+      title: ref.watch(appNameProvider),
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: theme.themeColor, brightness: Brightness.light),
-        appBarTheme: AppBarTheme(backgroundColor: theme.themeColor, surfaceTintColor: theme.themeColor),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.red, brightness: Brightness.light),
+        appBarTheme: AppBarTheme(backgroundColor: Colors.red, surfaceTintColor: Colors.red),
       ),
       home: const HomePage(),
     );
