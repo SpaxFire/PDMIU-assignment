@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:medical_calendar/models/event.dart';
 
@@ -8,6 +9,7 @@ import 'package:medical_calendar/models/event.dart';
 // This is used to turn off some features that are not available on the web
 // (i.e., file system access).
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:medical_calendar/models/event_time.dart';
 import 'package:medical_calendar/models/recurrence_rule.dart';
 import 'package:path_provider/path_provider.dart' as pathprovider;
 import 'package:uuid/uuid.dart';
@@ -39,7 +41,7 @@ class EventList extends StateNotifier<List<Event>> {
         date: DateTime.now(),
         recurrence: RecurrenceRule(
           type: RecurrenceType.weekly,
-          weekdays: {DateTime.monday, DateTime.wednesday},
+          weekdays: {DateTime.monday, DateTime.wednesday, DateTime.thursday},
         ),
       ),
       Event(
@@ -51,15 +53,43 @@ class EventList extends StateNotifier<List<Event>> {
       ),
       Event(
         id: _uuid.v4(),
-        title: 'Pay Rent',
+        title: 'Doctor Appointment',
+        date: DateTime(2026, 1, 15),
+        time: EventTime(
+          start: const TimeOfDay(hour: 9, minute: 30),
+          end: const TimeOfDay(hour: 10, minute: 15),
+        ),
+      ),
+      Event(
+        id: _uuid.v4(),
+        title: 'Take medication',
+        date: DateTime(2026, 1, 15),
+        time: EventTime(start: const TimeOfDay(hour: 8, minute: 0)),
+      ),
+      Event(
+        id: _uuid.v4(),
+        title: 'Smoke the peace pipe',
+        date: DateTime(2026, 1, 15),
+        time: EventTime(
+          start: const TimeOfDay(hour: 10, minute: 10),
+          end: const TimeOfDay(hour: 10, minute: 25),
+        ),
+      ),
+      Event(
+        id: _uuid.v4(),
+        title: 'Meeting with Bob',
         date: DateTime.now(),
-        description: 'Pay the monthly rent for the apartment',
-        recurrence: RecurrenceRule(type: RecurrenceType.monthly, dayOfMonth: 1),
+        description: 'Meeting with Bob to discuss medical calendar project',
+        time: EventTime(
+          start: const TimeOfDay(hour: 8, minute: 10),
+          end: const TimeOfDay(hour: 10, minute: 25),
+        ),
+        recurrence: RecurrenceRule(type: RecurrenceType.monthly, dayOfMonth: 17),
       ),
       Event(
         id: _uuid.v4(),
         title: 'Blood Test',
-        date: DateTime(2026, 6, 10),
+        date: DateTime(2026, 1, 20),
         recurrence: RecurrenceRule(
           type: RecurrenceType.weekly,
           weekdays: {DateTime.wednesday},
@@ -67,7 +97,7 @@ class EventList extends StateNotifier<List<Event>> {
           endDate: DateTime(2026, 7, 1),
         ),
       ),
-      Event(id: _uuid.v4(), title: 'Physiotherapy', date: DateTime(2026, 3, 3)),
+      Event(id: _uuid.v4(), title: 'Physiotherapy', date: DateTime(2026, 1, 2)),
     ];
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:medical_calendar/utils/event_time_formatter.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import 'package:medical_calendar/models/event.dart';
@@ -16,8 +17,8 @@ class HomePage extends ConsumerWidget {
     final rangeEnd = ref.watch(rangeEndProvider);
     final rangeMode = ref.watch(rangeSelectionModeProvider);
     final calendarFormat = ref.watch(calendarFormatProvider);
-
     final selectedEvents = ref.watch(selectedEventsProvider);
+    final monthEvents = ref.watch(monthEventsProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('TableCalendar - Events')),
@@ -34,10 +35,7 @@ class HomePage extends ConsumerWidget {
             rangeStartDay: rangeStart,
             rangeEndDay: rangeEnd,
             startingDayOfWeek: StartingDayOfWeek.monday,
-            eventLoader: (day) {
-              final eventsMap = ref.read(monthEventsProvider);
-              return eventsMap[day] ?? [];
-            },
+            eventLoader: (day) => monthEvents[day] ?? [],
             calendarStyle: const CalendarStyle(outsideDaysVisible: false),
             onDaySelected: (selected, focused) {
               if (!isSameDay(selectedDay, selected)) {
@@ -71,13 +69,18 @@ class HomePage extends ConsumerWidget {
             child: ListView.builder(
               itemCount: selectedEvents.length,
               itemBuilder: (context, index) {
+                final event = selectedEvents[index];
+
                 return Container(
                   margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
                     border: Border.all(),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: ListTile(title: Text(selectedEvents[index].title)),
+                  child: ListTile(
+                    title: Text(event.title),
+                    leading: Text(formatEventTime(context, event)),
+                  ),
                 );
               },
             ),

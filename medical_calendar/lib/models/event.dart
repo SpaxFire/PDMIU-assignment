@@ -1,4 +1,5 @@
 import 'recurrence_rule.dart';
+import 'event_time.dart';
 
 // The Event class represents a calendar event (aka a specific medicine)
 // with a base date specifying when it should be taken,
@@ -8,10 +9,13 @@ class Event {
   final String title;
   final String? description;
 
-  // The base date of the event
+  // Calendar date of the event
   final DateTime date;
 
-  // The recurrence rule of the event (if any)
+  // Optional time window of the event
+  final EventTime? time;
+
+  // Optional recurrence rule of the event
   final RecurrenceRule? recurrence;
 
   const Event({
@@ -19,15 +23,17 @@ class Event {
     required this.title,
     this.description,
     required this.date,
+    this.time,
     this.recurrence,
   });
 
   static Event fromJson(Map<String, dynamic> json) {
     return Event(
-      id: (json['id'] as int).toString(),
+      id: json['id'] as String,
       title: json['title'] as String? ?? "",
-      description: json['description'] as String? ?? "",
+      description: json['description'] as String?,
       date: DateTime.parse(json['date'] as String),
+      time: json['time'] != null ? EventTime.fromJson(json['time']) : null,
       recurrence: json['recurrence'] != null ? RecurrenceRule.fromJson(json['recurrence']) : null,
     );
   }
@@ -38,6 +44,7 @@ class Event {
       'title': title,
       'description': description,
       'date': date.toIso8601String(),
+      'time': time?.toJson(),
       'recurrence': recurrence?.toJson(),
     };
   }

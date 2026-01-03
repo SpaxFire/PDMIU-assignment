@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:medical_calendar/utils/event_sort.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import 'package:medical_calendar/models/event.dart';
@@ -65,6 +66,8 @@ final selectedEventsProvider = Provider<List<Event>>((ref) {
   final rangeEnd = ref.watch(rangeEndProvider);
   final monthEvents = ref.watch(monthEventsProvider);
 
+  List<Event> result = [];
+
   // Range selection
   if (rangeStart != null && rangeEnd != null) {
     final days = List.generate(
@@ -72,13 +75,17 @@ final selectedEventsProvider = Provider<List<Event>>((ref) {
       (i) => rangeStart.add(Duration(days: i)),
     );
 
-    return [for (final day in days) ...(monthEvents[day] ?? const [])];
+    for (final day in days) {
+      result.addAll(monthEvents[day] ?? const []);
+    }
   }
-
   // Single day selection
-  if (selectedDay != null) {
-    return monthEvents[selectedDay] ?? const [];
+  else if (selectedDay != null) {
+    result = List<Event>.from(monthEvents[selectedDay] ?? const []);
   }
 
-  return const [];
+  // Event sorting
+  result.sort(compareEventsByTime);
+
+  return result;
 });
