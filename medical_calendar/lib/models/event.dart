@@ -27,6 +27,18 @@ class Event {
     this.recurrence,
   });
 
+  bool isAllDay() {
+    return time == null;
+  }
+
+  bool isRecurrent() {
+    return recurrence != null;
+  }
+
+  bool hasIntervalRecurrence() {
+    return isRecurrent() && recurrence!.interval > 1;
+  }
+
   static Event fromJson(Map<String, dynamic> json) {
     return Event(
       id: json['id'] as String,

@@ -11,6 +11,8 @@ import 'package:medical_calendar/models/event_list.dart';
 import 'package:medical_calendar/utils/occurrence.dart';
 import 'package:medical_calendar/utils/date_utils.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 // This provider simply gives access to an unchanging string
 final appNameProvider = Provider((ref) {
   debugPrint('Creating appNameProvider');
@@ -22,6 +24,15 @@ final eventListProvider = StateNotifierProvider<EventList, List<Event>>((ref) {
   notifier.initialize();
   return notifier;
 });
+
+// This provider gives access to a specific event by its ID
+// This allows us to watch individual events and only rebuild widgets when those items change
+final eventByIdProvider = Provider.family<Event, String>((ref, param) {
+  final eventList = ref.watch(eventListProvider);
+  return eventList.firstWhere((item) => item.id == param);
+});
+
+final isResponsiveProvider = StateProvider<bool>((ref) => false);
 
 final focusedDayProvider = StateProvider<DateTime>((ref) => DateTime.now());
 final selectedDayProvider = StateProvider<DateTime?>((ref) => DateTime.now());

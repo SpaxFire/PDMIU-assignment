@@ -98,6 +98,67 @@ class EventList extends StateNotifier<List<Event>> {
         ),
       ),
       Event(id: _uuid.v4(), title: 'Physiotherapy', date: DateTime(2026, 1, 2)),
+      Event(
+        id: _uuid.v4(),
+        title: 'Flu vaccine',
+        date: DateTime(2026, 1, 19),
+        recurrence: RecurrenceRule(type: RecurrenceType.yearly, startDate: DateTime(2026, 1, 20)),
+      ),
+      Event(
+        id: '1',
+        title: 'Take medicine every 2 days for 10 days',
+        date: DateTime(2026, 1, 1),
+        recurrence: RecurrenceRule(
+          type: RecurrenceType.daily,
+          interval: 2,
+          startDate: DateTime(2026, 2, 1),
+          endDate: DateTime(2026, 2, 10),
+        ),
+      ),
+      Event(
+        id: '2',
+        title: 'Take medicine Every 3 weeks on Monday & Friday',
+        date: DateTime(2026, 1, 1),
+        recurrence: RecurrenceRule(
+          type: RecurrenceType.weekly,
+          interval: 3,
+          weekdays: {DateTime.monday, DateTime.friday},
+        ),
+      ),
+      Event(
+        id: '3',
+        title: 'Take medicine Every 2 months on the 1st',
+        date: DateTime(2025, 12, 1),
+        recurrence: RecurrenceRule(type: RecurrenceType.monthly, interval: 2, dayOfMonth: 31),
+      ),
+      Event(
+        id: '4',
+        title: 'Take medicine Every 5 days',
+        date: DateTime(2026, 1, 1),
+        recurrence: RecurrenceRule(
+          type: RecurrenceType.daily,
+          interval: 5,
+          startDate: DateTime(2026, 2, 1),
+          endDate: DateTime(2026, 3, 31),
+        ),
+      ),
+      Event(
+        id: 'med-1',
+        title: 'Take medicine',
+        date: DateTime(2026, 1, 1),
+        recurrence: RecurrenceRule(
+          type: RecurrenceType.weekly,
+          interval: 1,
+          weekdays: {DateTime.monday, DateTime.thursday},
+          maxOccurrences: 12,
+        ),
+      ),
+      Event(
+        id: 'med-2',
+        title: 'Test',
+        date: DateTime(2026, 1, 1),
+        recurrence: RecurrenceRule(type: RecurrenceType.yearly, interval: 2, maxOccurrences: 12),
+      ),
     ];
   }
 
@@ -115,6 +176,7 @@ class EventList extends StateNotifier<List<Event>> {
   }
 
   void addEvent(Event event) {
+    debugPrint('Adding event: ${event.title}');
     state = [...state, event];
     _persistState();
   }
