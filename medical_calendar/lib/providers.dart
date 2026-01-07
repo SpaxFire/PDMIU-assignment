@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -27,9 +28,9 @@ final eventListProvider = StateNotifierProvider<EventList, List<Event>>((ref) {
 
 // This provider gives access to a specific event by its ID
 // This allows us to watch individual events and only rebuild widgets when those items change
-final eventByIdProvider = Provider.family<Event, String>((ref, param) {
+final eventByIdProvider = Provider.family<Event?, String>((ref, id) {
   final eventList = ref.watch(eventListProvider);
-  return eventList.firstWhere((item) => item.id == param);
+  return eventList.firstWhereOrNull((e) => e.id == id);
 });
 
 final isResponsiveProvider = StateProvider<bool>((ref) => false);

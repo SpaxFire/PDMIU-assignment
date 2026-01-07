@@ -1,18 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:medical_calendar/pages/edit_event_page.dart';
 import 'package:medical_calendar/providers.dart';
 import 'package:medical_calendar/utils/formatting.dart';
+import 'package:medical_calendar/utils/occurrence.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 class ViewEventPage extends ConsumerWidget {
   final String eventId;
+  final DateTime selectedDay;
 
-  const ViewEventPage({super.key, required this.eventId});
+  const ViewEventPage({super.key, required this.eventId, required this.selectedDay});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final event = ref.watch(eventByIdProvider(eventId));
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+
+    if (event == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Evento non trovato')),
+        body: const Center(child: Text('Evento non trovato o eliminato.')),
+      );
+    }
+
     final String recLabel = detailedRecurrenceLabel(event);
 
     return Scaffold(
@@ -22,13 +34,47 @@ class ViewEventPage extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
-              // Navigator.push(...)
+              // navigate to edit page
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => EditEventPage(eventId: event.id)),
+              );
             },
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline_rounded),
-            onPressed: () {
-              // confirm & delete
+            onPressed: () async {
+              // Async-safe delete
+              final confirmed = await showDialog<bool>(
+                context: context,
+                builder: (dialogContext) => AlertDialog(
+                  title: const Text('Conferma eliminazione'),
+                  content: Text('Sei sicuro di voler eliminare l\'evento "${event.title}"?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: const Text('Elimina', style: TextStyle(color: Colors.red)),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      child: const Text('Annulla'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (confirmed != true) return;
+
+              // Delete event
+              ref.read(eventListProvider.notifier).deleteEvent(event.id);
+
+              // Show snackbar safely
+              if (context.mounted) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text('Evento "${event.title}" eliminato')));
+                Navigator.of(context).pop(); // go back
+              }
             },
           ),
         ],
@@ -58,7 +104,13 @@ class ViewEventPage extends ConsumerWidget {
             _InfoRow(
               icon: Icons.calendar_today,
               child: Text(
-                MaterialLocalizations.of(context).formatFullDate(event.date),
+                event.hasEndDate() &&
+                        !isSameDay(
+                          normalize(event.recurrence!.startDate ?? event.date),
+                          normalize(event.recurrence!.endDate!),
+                        )
+                    ? '${MaterialLocalizations.of(context).formatFullDate(event.recurrence!.startDate ?? event.date)} - ${MaterialLocalizations.of(context).formatFullDate(event.recurrence!.endDate!)}'
+                    : MaterialLocalizations.of(context).formatFullDate(event.date),
                 style: theme.textTheme.bodyLarge,
               ),
             ),
@@ -68,6 +120,17 @@ class ViewEventPage extends ConsumerWidget {
               _InfoRow(
                 icon: Icons.repeat,
                 child: Text(recLabel, style: theme.textTheme.bodyLarge),
+              ),
+            ],
+
+            if (event.hasMaxOccurrences()) ...[
+              const SizedBox(height: 8),
+              _InfoRow(
+                icon: Icons.format_list_numbered_rounded,
+                child: Text(
+                  'Occorrenza n. ${countOccurrencesUpTo(event, selectedDay)}/${event.recurrence!.maxOccurrences}',
+                  style: theme.textTheme.bodyLarge,
+                ),
               ),
             ],
 

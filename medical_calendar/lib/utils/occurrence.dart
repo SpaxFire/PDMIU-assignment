@@ -1,8 +1,7 @@
 import 'package:medical_calendar/models/event.dart';
 import 'package:medical_calendar/models/recurrence_rule.dart';
+import 'package:medical_calendar/utils/formatting.dart';
 import 'package:table_calendar/table_calendar.dart';
-
-DateTime normalize(DateTime date) => DateTime(date.year, date.month, date.day);
 
 bool occursOn(Event event, DateTime day) {
   final target = normalize(day);

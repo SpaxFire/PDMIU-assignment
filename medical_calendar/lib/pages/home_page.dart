@@ -68,7 +68,7 @@ class HomePage extends ConsumerWidget {
           ).push<Event>(MaterialPageRoute(builder: (_) => const CreateEventPage()));
 
           if (event != null) {
-            ref.read(eventListProvider.notifier).addEvent(event);
+            ref.read(eventListProvider.notifier).createEvent(event);
           }
         },
       ),
@@ -139,7 +139,7 @@ class HomePage extends ConsumerWidget {
             const SliverToBoxAdapter(child: SizedBox(height: 8)),
             SliverList(
               delegate: SliverChildBuilderDelegate(
-                (context, index) => EventViewer(selectedEvents[index]),
+                (context, index) => EventViewer(selectedEvents[index], selectedDay!),
                 childCount: selectedEvents.length,
               ),
             ),

@@ -126,15 +126,19 @@ String detailedRecurrenceLabel(Event event) {
   }
 }
 
-String recurrenceTypeLabel(RecurrenceType type) {
+String recurrenceUnit(RecurrenceType type, int interval) {
+  final isSingular = interval == 1;
+
   switch (type) {
     case RecurrenceType.daily:
-      return 'giorni';
+      return isSingular ? 'giorno' : 'giorni';
     case RecurrenceType.weekly:
-      return 'settimane';
+      return isSingular ? 'settimana' : 'settimane';
     case RecurrenceType.monthly:
-      return 'mesi';
+      return isSingular ? 'mese' : 'mesi';
     case RecurrenceType.yearly:
-      return 'anni';
+      return isSingular ? 'anno' : 'anni';
   }
 }
+
+DateTime normalize(DateTime date) => DateTime(date.year, date.month, date.day);

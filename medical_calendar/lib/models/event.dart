@@ -39,6 +39,14 @@ class Event {
     return isRecurrent() && recurrence!.interval > 1;
   }
 
+  bool hasEndDate() {
+    return isRecurrent() && recurrence!.endDate != null;
+  }
+
+  bool hasMaxOccurrences() {
+    return isRecurrent() && recurrence!.maxOccurrences != null;
+  }
+
   static Event fromJson(Map<String, dynamic> json) {
     return Event(
       id: json['id'] as String,

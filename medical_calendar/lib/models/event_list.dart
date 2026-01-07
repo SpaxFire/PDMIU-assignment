@@ -159,6 +159,12 @@ class EventList extends StateNotifier<List<Event>> {
         date: DateTime(2026, 1, 1),
         recurrence: RecurrenceRule(type: RecurrenceType.yearly, interval: 2, maxOccurrences: 12),
       ),
+      Event(
+        id: "5",
+        title: "Event that happens 5 times",
+        date: DateTime(2026, 2, 1),
+        recurrence: RecurrenceRule(type: RecurrenceType.daily, maxOccurrences: 5),
+      ),
     ];
   }
 
@@ -175,13 +181,23 @@ class EventList extends StateNotifier<List<Event>> {
     }
   }
 
-  void addEvent(Event event) {
-    debugPrint('Adding event: ${event.title}');
+  void createEvent(Event event) {
+    debugPrint('Created event: ${event.toJson()}');
     state = [...state, event];
     _persistState();
   }
 
-  void removeEvent(String id) {
+  void updateEvent(Event updatedEvent) {
+    debugPrint('Updated event: ${updatedEvent.toJson()}');
+    state = [
+      for (final e in state)
+        if (e.id == updatedEvent.id) updatedEvent else e,
+    ];
+    _persistState(); // persist after updating
+  }
+
+  void deleteEvent(String id) {
+    debugPrint('Deleted event with id: $id');
     state = state.where((e) => e.id != id).toList();
     _persistState();
   }

@@ -5,8 +5,9 @@ import 'package:medical_calendar/utils/formatting.dart';
 
 class EventViewer extends StatelessWidget {
   final Event event;
+  final DateTime selectedDay;
 
-  const EventViewer(this.event, {super.key});
+  const EventViewer(this.event, this.selectedDay, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -47,9 +48,11 @@ class EventViewer extends StatelessWidget {
             }),
             borderRadius: BorderRadius.circular(12),
             onTap: () {
-              Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (context) => ViewEventPage(eventId: event.id)));
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => ViewEventPage(eventId: event.id, selectedDay: selectedDay),
+                ),
+              );
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
