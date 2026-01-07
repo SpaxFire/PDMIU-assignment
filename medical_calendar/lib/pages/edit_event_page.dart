@@ -4,6 +4,8 @@ import 'package:medical_calendar/models/event.dart';
 import 'package:medical_calendar/models/event_time.dart';
 import 'package:medical_calendar/models/recurrence_rule.dart';
 import 'package:medical_calendar/providers.dart';
+import 'package:medical_calendar/utils/formatting.dart';
+import 'package:medical_calendar/utils/recurrence_validator.dart';
 import 'package:medical_calendar/widgets/event_basic_info.dart';
 import 'package:medical_calendar/widgets/recurrence_end_picker.dart';
 import 'package:medical_calendar/widgets/recurrence_rule_picker.dart';
@@ -11,6 +13,7 @@ import 'package:medical_calendar/widgets/recurrence_toggle.dart';
 import 'package:medical_calendar/widgets/start_date_picker.dart';
 import 'package:medical_calendar/widgets/time_range_form_field.dart';
 import 'package:medical_calendar/widgets/weekly_picker.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 // This assumes you have a Riverpod provider like:
 // final eventProviderById = Provider.family<Event?, String>((ref, id) => ...);
@@ -46,8 +49,8 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
   int? dayOfMonth;
   Set<int> weekdays = {};
   RecurrenceEndType endType = RecurrenceEndType.never;
-  DateTime? recurrenceEndDate;
-  int? maxOccurrences;
+  DateTime? recurrenceEndDate = DateTime.now();
+  int maxOccurrences = 1;
 
   @override
   void initState() {
@@ -69,7 +72,9 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
         recurrenceType = event.recurrence!.type;
         interval = event.recurrence!.interval;
         _intervalController.text = interval.toString();
-        dayOfMonth = event.recurrence!.dayOfMonth;
+        dayOfMonth = event.recurrence != null && event.recurrence!.dayOfMonth != null
+            ? event.recurrence!.dayOfMonth
+            : startDate!.day;
         if (dayOfMonth != null) {
           _dayOfMonthController.text = dayOfMonth.toString();
         }
@@ -79,8 +84,8 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
             : event.recurrence!.maxOccurrences != null
             ? RecurrenceEndType.afterOccurrences
             : RecurrenceEndType.never;
-        recurrenceEndDate = event.recurrence!.endDate;
-        maxOccurrences = event.recurrence!.maxOccurrences;
+        recurrenceEndDate = event.recurrence!.endDate ?? startDate!;
+        maxOccurrences = event.recurrence!.maxOccurrences ?? 1;
       }
     } else {
       // If the event isn't found, initialize empty controllers
@@ -121,9 +126,7 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
               onDateChanged: (d) => setState(() {
                 startDate = d;
 
-                if (endType == RecurrenceEndType.onDate &&
-                    recurrenceEndDate != null &&
-                    recurrenceEndDate!.isBefore(d)) {
+                if (endType == RecurrenceEndType.onDate && recurrenceEndDate!.isBefore(d)) {
                   recurrenceEndDate = d;
                 }
               }),
@@ -182,13 +185,38 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
   }
 
   void _save() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Il campo titolo è obbligatorio")));
+      return;
+    }
 
     if (startTime != null && endTime != null) {
       final start = startTime!.hour * 60 + startTime!.minute;
       final end = endTime!.hour * 60 + endTime!.minute;
       if (end == start) {
         endTime = null; // event at a specific time
+      }
+    }
+
+    if (isRecurring && endType == RecurrenceEndType.onDate) {
+      final error = validateRecurrence(
+        type: recurrenceType,
+        start: startDate!,
+        end: recurrenceEndDate,
+        weekdays: weekdays,
+        dayOfMonth: dayOfMonth,
+      );
+
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+        return;
+      } else if (recurrenceType == RecurrenceType.daily &&
+          interval == 1 &&
+          isSameDay(normalize(recurrenceEndDate!), normalize(startDate!))) {
+        recurrenceEndDate = null; // single occurrence
+        isRecurring = false;
       }
     }
 

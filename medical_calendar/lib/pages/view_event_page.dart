@@ -4,13 +4,12 @@ import 'package:medical_calendar/pages/edit_event_page.dart';
 import 'package:medical_calendar/providers.dart';
 import 'package:medical_calendar/utils/formatting.dart';
 import 'package:medical_calendar/utils/occurrence.dart';
-import 'package:table_calendar/table_calendar.dart';
 
 class ViewEventPage extends ConsumerWidget {
   final String eventId;
-  final DateTime selectedDay;
+  final DateTime? selectedDay;
 
-  const ViewEventPage({super.key, required this.eventId, required this.selectedDay});
+  const ViewEventPage({super.key, required this.eventId, this.selectedDay});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,7 +48,18 @@ class ViewEventPage extends ConsumerWidget {
                 context: context,
                 builder: (dialogContext) => AlertDialog(
                   title: const Text('Conferma eliminazione'),
-                  content: Text('Sei sicuro di voler eliminare l\'evento "${event.title}"?'),
+                  content: Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(text: 'Sei sicuro di voler eliminare l\'evento '),
+                        TextSpan(
+                          text: event.title,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const TextSpan(text: '?'),
+                      ],
+                    ),
+                  ),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -70,9 +80,22 @@ class ViewEventPage extends ConsumerWidget {
 
               // Show snackbar safely
               if (context.mounted) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text('Evento "${event.title}" eliminato')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(text: 'Evento '),
+                          TextSpan(
+                            text: event.title,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          const TextSpan(text: ' eliminato'),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
                 Navigator.of(context).pop(); // go back
               }
             },
@@ -104,11 +127,7 @@ class ViewEventPage extends ConsumerWidget {
             _InfoRow(
               icon: Icons.calendar_today,
               child: Text(
-                event.hasEndDate() &&
-                        !isSameDay(
-                          normalize(event.recurrence!.startDate ?? event.date),
-                          normalize(event.recurrence!.endDate!),
-                        )
+                event.hasEndDate()
                     ? '${MaterialLocalizations.of(context).formatFullDate(event.recurrence!.startDate ?? event.date)} - ${MaterialLocalizations.of(context).formatFullDate(event.recurrence!.endDate!)}'
                     : MaterialLocalizations.of(context).formatFullDate(event.date),
                 style: theme.textTheme.bodyLarge,
@@ -123,12 +142,12 @@ class ViewEventPage extends ConsumerWidget {
               ),
             ],
 
-            if (event.hasMaxOccurrences()) ...[
+            if (event.hasMaxOccurrences() && selectedDay != null) ...[
               const SizedBox(height: 8),
               _InfoRow(
                 icon: Icons.format_list_numbered_rounded,
                 child: Text(
-                  'Occorrenza n. ${countOccurrencesUpTo(event, selectedDay)}/${event.recurrence!.maxOccurrences}',
+                  'Occorrenza n. ${countOccurrencesUpTo(event, selectedDay!)}/${event.recurrence!.maxOccurrences}',
                   style: theme.textTheme.bodyLarge,
                 ),
               ),
@@ -173,7 +192,7 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Icon(icon, size: 20),
         const SizedBox(width: 12),

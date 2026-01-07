@@ -5,7 +5,7 @@ import 'package:medical_calendar/utils/formatting.dart';
 
 class EventViewer extends StatelessWidget {
   final Event event;
-  final DateTime selectedDay;
+  final DateTime? selectedDay;
 
   const EventViewer(this.event, this.selectedDay, {super.key});
 
@@ -60,11 +60,11 @@ class EventViewer extends StatelessWidget {
                 children: [
                   // Time column
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 2.0),
                     child: SizedBox(
-                      width: 100,
+                      width: 90,
                       child: Text(
-                        formatEventTime(context, event),
+                        event.time == null ? '' : formatEventTime(context, event),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: foregroundColor,
                           fontWeight: FontWeight.bold,
@@ -78,7 +78,7 @@ class EventViewer extends StatelessWidget {
                   Expanded(
                     child: Text(
                       event.title,
-                      style: theme.textTheme.bodyLarge?.copyWith(
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: foregroundColor,
                         fontWeight: isAllDay || isRecurrent ? FontWeight.w500 : FontWeight.bold,
                       ),
@@ -94,10 +94,7 @@ class EventViewer extends StatelessWidget {
                       children: [
                         Icon(Icons.repeat, size: 14, color: scheme.onPrimary),
                         const SizedBox(width: 6),
-                        Text(
-                          recurrenceLabel(event),
-                          style: TextStyle(fontSize: 16, color: scheme.onPrimary),
-                        ),
+                        Text(recLabel, style: TextStyle(fontSize: 10, color: scheme.onPrimary)),
                       ],
                     ),
                 ],

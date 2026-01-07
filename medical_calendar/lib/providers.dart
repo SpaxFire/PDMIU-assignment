@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:medical_calendar/models/event_list_state.dart';
 import 'package:medical_calendar/utils/event_sort.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -12,15 +13,13 @@ import 'package:medical_calendar/models/event_list.dart';
 import 'package:medical_calendar/utils/occurrence.dart';
 import 'package:medical_calendar/utils/date_utils.dart';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
-
 // This provider simply gives access to an unchanging string
 final appNameProvider = Provider((ref) {
   debugPrint('Creating appNameProvider');
   return 'Medical Calendar';
 });
 
-final eventListProvider = StateNotifierProvider<EventList, List<Event>>((ref) {
+final eventListProvider = StateNotifierProvider<EventList, EventListState>((ref) {
   final notifier = EventList();
   notifier.initialize();
   return notifier;
@@ -30,7 +29,7 @@ final eventListProvider = StateNotifierProvider<EventList, List<Event>>((ref) {
 // This allows us to watch individual events and only rebuild widgets when those items change
 final eventByIdProvider = Provider.family<Event?, String>((ref, id) {
   final eventList = ref.watch(eventListProvider);
-  return eventList.firstWhereOrNull((e) => e.id == id);
+  return eventList.events.firstWhereOrNull((e) => e.id == id);
 });
 
 final isResponsiveProvider = StateProvider<bool>((ref) => false);
@@ -61,7 +60,7 @@ final monthEventsProvider = Provider<LinkedHashMap<DateTime, List<Event>>>((ref)
   }
 
   // Assign events to days
-  for (final event in events) {
+  for (final event in events.events) {
     for (var day = firstDay; !day.isAfter(lastDay); day = day.add(const Duration(days: 1))) {
       if (occursOn(event, day)) {
         map[day]!.add(event);

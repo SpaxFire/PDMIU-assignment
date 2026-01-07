@@ -30,6 +30,7 @@ class RecurrenceRule {
   static RecurrenceRule fromJson(Map<String, dynamic> json) {
     return RecurrenceRule(
       type: RecurrenceType.values.firstWhere((e) => e.toString() == 'RecurrenceType.${json['type']}'),
+      interval: json['interval'] ?? 1,
       weekdays: json['weekdays'] != null ? Set<int>.from(json['weekdays']) : null,
       dayOfMonth: json['dayOfMonth'],
       startDate: json['startDate'] != null ? DateTime.parse(json['startDate']) : null,
@@ -41,6 +42,7 @@ class RecurrenceRule {
   Map<String, dynamic> toJson() {
     return {
       'type': type.toString().split('.').last,
+      'interval': interval,
       'weekdays': weekdays?.toList(),
       'dayOfMonth': dayOfMonth,
       'startDate': startDate?.toIso8601String(),

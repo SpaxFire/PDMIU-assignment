@@ -65,14 +65,12 @@ class _RecurrenceRulePickerState extends State<RecurrenceRulePicker> {
     return InputDecorator(
       decoration: const InputDecoration(labelText: 'Tipo di ricorrenza', border: OutlineInputBorder()),
       child: Wrap(
-        spacing: 12,
+        spacing: 10,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           const Text('Si ripete ogni'),
-
-          // Interval field
           SizedBox(
-            width: 80,
+            width: 60,
             child: Focus(
               focusNode: _intervalFocus,
               onFocusChange: (hasFocus) {
@@ -89,7 +87,7 @@ class _RecurrenceRulePickerState extends State<RecurrenceRulePicker> {
                 decoration: const InputDecoration(
                   isDense: true,
                   border: OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                 ),
                 onChanged: (v) {
                   final value = int.tryParse(v);
@@ -106,7 +104,7 @@ class _RecurrenceRulePickerState extends State<RecurrenceRulePicker> {
 
           // Recurrence type dropdown
           SizedBox(
-            width: 120,
+            width: 110,
             child: DropdownButtonHideUnderline(
               child: DropdownButton<RecurrenceType>(
                 isExpanded: true,

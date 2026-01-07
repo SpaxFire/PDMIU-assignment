@@ -56,35 +56,23 @@ String formatWeekdays(Set<int> weekdays) {
     case 1:
       return names.first;
     case 2:
-      return '${names.first} e ${names.last}';
+      return 'il ${names.first} e ${names.last}';
     case 7:
       return 'tutti i giorni';
     default:
-      return '${names.sublist(0, names.length - 1).join(', ')} e ${names.last}';
+      return 'il ${names.sublist(0, names.length - 1).join(', ')} e ${names.last}';
   }
 }
 
 String recurrenceLabel(Event event) {
   switch (event.recurrence?.type) {
     case RecurrenceType.daily:
-      if (event.hasIntervalRecurrence()) {
-        return 'Ogni ${event.recurrence!.interval} giorni';
-      }
       return 'Giornaliero';
     case RecurrenceType.weekly:
-      if (event.hasIntervalRecurrence()) {
-        return 'Ogni ${event.recurrence!.interval} settimane';
-      }
       return 'Settimanale';
     case RecurrenceType.monthly:
-      if (event.hasIntervalRecurrence()) {
-        return 'Ogni ${event.recurrence!.interval} mesi';
-      }
       return 'Mensile';
     case RecurrenceType.yearly:
-      if (event.hasIntervalRecurrence()) {
-        return 'Ogni ${event.recurrence!.interval} anni';
-      }
       return 'Annuale';
     case null:
       return '';
@@ -106,9 +94,9 @@ String detailedRecurrenceLabel(Event event) {
           : '';
 
       if (event.hasIntervalRecurrence()) {
-        label = 'Ogni ${rule.interval} settimane il $days';
+        label = 'Ogni ${rule.interval} settimane $days';
       } else {
-        label = 'Ogni settimana il $days';
+        label = 'Ogni settimana $days';
       }
       return label;
     case RecurrenceType.monthly:

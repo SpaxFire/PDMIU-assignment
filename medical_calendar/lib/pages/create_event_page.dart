@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:medical_calendar/models/event.dart';
 import 'package:medical_calendar/models/event_time.dart';
 import 'package:medical_calendar/models/recurrence_rule.dart';
+import 'package:medical_calendar/utils/formatting.dart';
+import 'package:medical_calendar/utils/recurrence_validator.dart';
 import 'package:medical_calendar/widgets/event_basic_info.dart';
 import 'package:medical_calendar/widgets/recurrence_end_picker.dart';
 import 'package:medical_calendar/widgets/recurrence_rule_picker.dart';
@@ -9,6 +11,7 @@ import 'package:medical_calendar/widgets/recurrence_toggle.dart';
 import 'package:medical_calendar/widgets/start_date_picker.dart';
 import 'package:medical_calendar/widgets/time_range_form_field.dart';
 import 'package:medical_calendar/widgets/weekly_picker.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 class CreateEventPage extends StatefulWidget {
   const CreateEventPage({super.key});
@@ -24,13 +27,6 @@ class _CreateEventPageState extends State<CreateEventPage> {
 
   final TextEditingController _occurrencesController = TextEditingController(text: '1');
   final FocusNode _occurrencesFocus = FocusNode();
-
-  final TextEditingController _intervalController = TextEditingController(text: '1');
-  final FocusNode _intervalFocus = FocusNode();
-
-  final TextEditingController _dayOfMonthController = TextEditingController();
-  final FocusNode _dayOfMonthFocus = FocusNode();
-
   // This method is guaranteed to be called exactly once, when the state object is first created.
   @override
   void initState() {
@@ -38,7 +34,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
     _titleController = TextEditingController();
     _descriptionController = TextEditingController();
 
-    _dayOfMonthController.text = (dayOfMonth ?? startDate.day).toString();
+    dayOfMonth = DateTime.now().day;
   }
 
   // This method is guaranteed to be called exactly once, when the state object is being disposed.
@@ -49,13 +45,6 @@ class _CreateEventPageState extends State<CreateEventPage> {
 
     _occurrencesController.dispose();
     _occurrencesFocus.dispose();
-
-    _intervalController.dispose();
-    _intervalFocus.dispose();
-
-    _dayOfMonthController.dispose();
-    _dayOfMonthFocus.dispose();
-
     super.dispose();
   }
 
@@ -77,10 +66,8 @@ class _CreateEventPageState extends State<CreateEventPage> {
   int? dayOfMonth;
 
   RecurrenceEndType endType = RecurrenceEndType.never;
-  DateTime? recurrenceEndDate;
-  int? maxOccurrences;
-
-  // ─────────────────────────────────────────────
+  DateTime? recurrenceEndDate = DateTime.now();
+  int? maxOccurrences = 1;
 
   @override
   Widget build(BuildContext context) {
@@ -177,16 +164,55 @@ class _CreateEventPageState extends State<CreateEventPage> {
   }
 
   void _save() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Il campo titolo è obbligatorio")));
+      return;
+    }
 
     final title = _titleController.text.trim();
     final description = _descriptionController.text.isEmpty ? null : _descriptionController.text;
 
+    // Normalize times
     if (startTime != null && endTime != null) {
       final start = startTime!.hour * 60 + startTime!.minute;
       final end = endTime!.hour * 60 + endTime!.minute;
       if (end == start) {
         endTime = null; // event at a specific time
+      }
+    }
+    if (isRecurring && endType == RecurrenceEndType.onDate) {
+      final error = validateRecurrence(
+        type: recurrenceType,
+        start: startDate,
+        end: recurrenceEndDate!,
+        weekdays: weekdays,
+        dayOfMonth: dayOfMonth,
+      );
+
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+        return;
+      }
+    }
+    if (isRecurring && endType == RecurrenceEndType.onDate) {
+      final error = validateRecurrence(
+        type: recurrenceType,
+        start: startDate,
+        end: recurrenceEndDate!,
+        weekdays: weekdays,
+        dayOfMonth: dayOfMonth,
+      );
+
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+        return;
+      } else if (recurrenceType == RecurrenceType.daily &&
+          interval == 1 &&
+          isSameDay(normalize(recurrenceEndDate!), normalize(startDate))) {
+        recurrenceEndDate = null; // single occurrence
+        isRecurring = false;
       }
     }
 

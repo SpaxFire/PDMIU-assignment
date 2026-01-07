@@ -33,46 +33,69 @@ class RecurrenceEndPicker extends StatelessWidget {
         startDate != null &&
         normalize(recurrenceEndDate!).isBefore(normalize(startDate!));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RadioListTile<RecurrenceEndType>(
-          contentPadding: EdgeInsets.zero,
-          title: const Text('Mai'),
-          value: RecurrenceEndType.never,
-          groupValue: endType,
-          onChanged: (v) => v != null ? onEndTypeChanged(v) : null,
-        ),
-        RadioListTile<RecurrenceEndType>(
-          contentPadding: EdgeInsets.zero,
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [const Text('Data'), const SizedBox(width: 12), _inlineDateField(context)]),
-              if (isEndDateBeforeStart)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4.0),
-                  child: Text(
-                    'La data di fine non può essere prima della data di inizio.',
-                    style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
-                  ),
-                ),
-            ],
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: 'Fine',
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RadioListTile<RecurrenceEndType>(
+            visualDensity: const VisualDensity(
+              horizontal: -4, // reduce horizontal space around radio
+            ),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Mai'),
+            value: RecurrenceEndType.never,
+            groupValue: endType,
+            onChanged: (v) => v != null ? onEndTypeChanged(v) : null,
           ),
-          value: RecurrenceEndType.onDate,
-          groupValue: endType,
-          onChanged: (v) => v != null ? onEndTypeChanged(v) : null,
-        ),
-        RadioListTile<RecurrenceEndType>(
-          contentPadding: EdgeInsets.zero,
-          title: Row(
-            children: [const Text('Dopo'), const SizedBox(width: 12), _inlineOccurrencesStepper()],
+          RadioListTile<RecurrenceEndType>(
+            visualDensity: const VisualDensity(
+              horizontal: -4, // reduce horizontal space around radio
+            ),
+            contentPadding: EdgeInsets.zero,
+            title: Flexible(
+              child: Row(
+                children: [
+                  const Text('Data'),
+                  const SizedBox(width: 12),
+                  _inlineDateField(context),
+                  if (isEndDateBeforeStart)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4.0),
+                      child: Text(
+                        'La data di fine non può essere prima della data di inizio.',
+                        style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            value: RecurrenceEndType.onDate,
+            groupValue: endType,
+            onChanged: (v) => v != null ? onEndTypeChanged(v) : null,
           ),
-          value: RecurrenceEndType.afterOccurrences,
-          groupValue: endType,
-          onChanged: (v) => v != null ? onEndTypeChanged(v) : null,
-        ),
-      ],
+          RadioListTile<RecurrenceEndType>(
+            visualDensity: const VisualDensity(
+              horizontal: -4, // reduce horizontal space around radio
+            ),
+            contentPadding: EdgeInsets.zero,
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Dopo'),
+                Flexible(child: _inlineOccurrencesStepper()),
+              ],
+            ),
+            value: RecurrenceEndType.afterOccurrences,
+            groupValue: endType,
+            onChanged: (v) => v != null ? onEndTypeChanged(v) : null,
+          ),
+        ],
+      ),
     );
   }
 
@@ -123,7 +146,7 @@ class RecurrenceEndPicker extends StatelessWidget {
               onPressed: enabled && current > 1 ? () => onOccurrencesChanged?.call(current - 1) : null,
             ),
             SizedBox(
-              width: 40,
+              width: 10,
               child: Center(
                 child: Text(
                   '$current',
@@ -135,7 +158,6 @@ class RecurrenceEndPicker extends StatelessWidget {
               icon: const Icon(Icons.add),
               onPressed: enabled ? () => onOccurrencesChanged?.call(current + 1) : null,
             ),
-            const SizedBox(width: 8),
             Text(current == 1 ? 'occorrenza' : 'occorrenze'),
           ],
         ),
