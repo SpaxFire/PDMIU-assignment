@@ -22,7 +22,7 @@ class MainApp extends ConsumerWidget {
       title: ref.watch(appNameProvider),
 
       locale: const Locale('it', 'IT'),
-      supportedLocales: const [Locale('en'), Locale('it')],
+      supportedLocales: const [Locale('en'), Locale('it', 'IT')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

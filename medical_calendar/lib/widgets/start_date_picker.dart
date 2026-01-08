@@ -17,7 +17,7 @@ class StartDatePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       title: const Text('Data inizio'),
-      subtitle: Text(DateFormat.yMMMd().format(startDate)),
+      subtitle: Text(DateFormat.yMMMd('it_IT').format(startDate)),
       onTap: () async {
         final picked = await showDatePicker(
           context: context,

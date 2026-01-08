@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:medical_calendar/models/event.dart';
 import 'package:medical_calendar/pages/view_event_page.dart';
 import 'package:medical_calendar/utils/formatting.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class EventViewer extends StatelessWidget {
   final Event event;
@@ -78,10 +79,15 @@ class EventViewer extends StatelessWidget {
                   Expanded(
                     child: Text(
                       event.title,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: foregroundColor,
-                        fontWeight: isAllDay || isRecurrent ? FontWeight.w500 : FontWeight.bold,
-                      ),
+                      style: kIsWeb
+                          ? theme.textTheme.bodyLarge?.copyWith(
+                              color: foregroundColor,
+                              fontWeight: isAllDay || isRecurrent ? FontWeight.w500 : FontWeight.bold,
+                            )
+                          : theme.textTheme.bodyMedium?.copyWith(
+                              color: foregroundColor,
+                              fontWeight: isAllDay || isRecurrent ? FontWeight.w500 : FontWeight.bold,
+                            ),
                       overflow: TextOverflow.fade,
                     ),
                   ),
@@ -94,7 +100,10 @@ class EventViewer extends StatelessWidget {
                       children: [
                         Icon(Icons.repeat, size: 14, color: scheme.onPrimary),
                         const SizedBox(width: 6),
-                        Text(recLabel, style: TextStyle(fontSize: 10, color: scheme.onPrimary)),
+                        Text(
+                          recLabel,
+                          style: TextStyle(fontSize: kIsWeb ? 16 : 10, color: scheme.onPrimary),
+                        ),
                       ],
                     ),
                 ],
