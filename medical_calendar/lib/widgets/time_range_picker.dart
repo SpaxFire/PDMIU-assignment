@@ -19,8 +19,8 @@ class TimeRangePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        TimeTile(label: 'Dalle', time: startTime, onPick: onStartChanged),
-        TimeTile(label: 'Alle (opzionale)', time: endTime, onPick: onEndChanged),
+        TimeTile(label: 'Orario inizio', time: startTime, onPick: onStartChanged),
+        TimeTile(label: 'Orario fine (opzionale)', time: endTime, onPick: onEndChanged),
       ],
     );
   }

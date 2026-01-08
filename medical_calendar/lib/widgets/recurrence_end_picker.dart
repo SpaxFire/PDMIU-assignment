@@ -1,6 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:medical_calendar/utils/formatting.dart';
 
 enum RecurrenceEndType { never, onDate, afterOccurrences }
 
@@ -26,13 +26,10 @@ class RecurrenceEndPicker extends StatelessWidget {
   final ValueChanged<DateTime>? onDateChanged;
   final ValueChanged<int>? onOccurrencesChanged;
 
+  final double fontSize = kIsWeb ? 16 : 12;
+
   @override
   Widget build(BuildContext context) {
-    final isEndDateBeforeStart =
-        recurrenceEndDate != null &&
-        startDate != null &&
-        normalize(recurrenceEndDate!).isBefore(normalize(startDate!));
-
     return InputDecorator(
       decoration: InputDecoration(
         labelText: 'Fine',
@@ -47,7 +44,7 @@ class RecurrenceEndPicker extends StatelessWidget {
               horizontal: -4, // reduce horizontal space around radio
             ),
             contentPadding: EdgeInsets.zero,
-            title: const Text('Mai'),
+            title: Text('Mai', style: TextStyle(fontSize: fontSize)),
             value: RecurrenceEndType.never,
             groupValue: endType,
             onChanged: (v) => v != null ? onEndTypeChanged(v) : null,
@@ -57,22 +54,12 @@ class RecurrenceEndPicker extends StatelessWidget {
               horizontal: -4, // reduce horizontal space around radio
             ),
             contentPadding: EdgeInsets.zero,
-            title: Flexible(
-              child: Row(
-                children: [
-                  const Text('Data'),
-                  const SizedBox(width: 12),
-                  _inlineDateField(context),
-                  if (isEndDateBeforeStart)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4.0),
-                      child: Text(
-                        'La data di fine non può essere prima della data di inizio.',
-                        style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
-                      ),
-                    ),
-                ],
-              ),
+            title: Row(
+              children: [
+                Text('Data', style: TextStyle(fontSize: fontSize)),
+                const SizedBox(width: 12),
+                _inlineDateField(context),
+              ],
             ),
             value: RecurrenceEndType.onDate,
             groupValue: endType,
@@ -86,7 +73,7 @@ class RecurrenceEndPicker extends StatelessWidget {
             title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Dopo'),
+                Text('Dopo', style: TextStyle(fontSize: fontSize)),
                 Flexible(child: _inlineOccurrencesStepper()),
               ],
             ),
@@ -122,8 +109,8 @@ class RecurrenceEndPicker extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Text(
-              DateFormat('d MMM y').format(date),
-              style: const TextStyle(fontWeight: FontWeight.w500),
+              DateFormat.yMMMd('it_IT').format(date),
+              style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w500),
             ),
           ),
         ),
@@ -146,11 +133,11 @@ class RecurrenceEndPicker extends StatelessWidget {
               onPressed: enabled && current > 1 ? () => onOccurrencesChanged?.call(current - 1) : null,
             ),
             SizedBox(
-              width: 10,
+              width: 40,
               child: Center(
                 child: Text(
                   '$current',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w500),
                 ),
               ),
             ),
@@ -158,7 +145,7 @@ class RecurrenceEndPicker extends StatelessWidget {
               icon: const Icon(Icons.add),
               onPressed: enabled ? () => onOccurrencesChanged?.call(current + 1) : null,
             ),
-            Text(current == 1 ? 'occorrenza' : 'occorrenze'),
+            Text(current == 1 ? 'occorrenza' : 'occorrenze', style: TextStyle(fontSize: fontSize)),
           ],
         ),
       ),

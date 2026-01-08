@@ -77,7 +77,7 @@ final selectedEventsProvider = Provider<List<Event>>((ref) {
   final rangeEnd = ref.watch(rangeEndProvider);
   final monthEvents = ref.watch(monthEventsProvider);
 
-  List<Event> result = [];
+  final Map<String, Event> uniqueEvents = {};
 
   // Range selection
   if (rangeStart != null && rangeEnd != null) {
@@ -87,16 +87,19 @@ final selectedEventsProvider = Provider<List<Event>>((ref) {
     );
 
     for (final day in days) {
-      result.addAll(monthEvents[day] ?? const []);
+      for (final event in monthEvents[day] ?? const []) {
+        uniqueEvents[event.id] = event; // overwrite = dedupe
+      }
     }
   }
   // Single day selection
   else if (selectedDay != null) {
-    result = List<Event>.from(monthEvents[selectedDay] ?? const []);
+    for (final event in monthEvents[selectedDay] ?? const []) {
+      uniqueEvents[event.id] = event;
+    }
   }
 
-  // Event sorting
-  result.sort(compareEventsByTime);
+  final result = uniqueEvents.values.toList()..sort(compareEventsByTime);
 
   return result;
 });

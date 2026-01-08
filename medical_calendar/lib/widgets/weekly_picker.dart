@@ -12,25 +12,28 @@ class WeeklyPickerFormField extends StatelessWidget {
     return FormField<Set<int>>(
       initialValue: selectedDays,
       validator: (value) => (value == null || value.isEmpty) ? 'Seleziona almeno un giorno' : null,
-      builder: (field) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          WeekdayPicker(
-            selectedDays: field.value ?? {},
-            onChanged: (value) {
-              field.didChange(value);
-              onChanged(value);
-            },
-          ),
-          if (field.hasError)
-            Padding(
-              padding: const EdgeInsets.only(left: 12, top: 4),
-              child: Text(
-                field.errorText!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
-              ),
+      builder: (field) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            WeekdayPicker(
+              selectedDays: field.value ?? {},
+              onChanged: (value) {
+                field.didChange(value);
+                onChanged(value);
+              },
             ),
-        ],
+            if (field.hasError)
+              Padding(
+                padding: const EdgeInsets.only(left: 12, top: 4),
+                child: Text(
+                  field.errorText!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

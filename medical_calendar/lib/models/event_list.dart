@@ -35,7 +35,7 @@ class EventList extends StateNotifier<EventListState> {
       state = EventListState(isLoading: false, events: []);
       return;
     }
-
+    debugPrint('Cache file found at ${file.path}: loading events from cache');
     final jsonString = await file.readAsString();
     dynamic json = jsonDecode(jsonString);
     List<dynamic> jsonEventList = json as List<dynamic>;

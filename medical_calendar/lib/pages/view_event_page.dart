@@ -62,12 +62,12 @@ class ViewEventPage extends ConsumerWidget {
                   ),
                   actions: [
                     TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(true),
-                      child: const Text('Elimina', style: TextStyle(color: Colors.red)),
-                    ),
-                    TextButton(
                       onPressed: () => Navigator.of(dialogContext).pop(false),
                       child: const Text('Annulla'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      child: const Text('Elimina', style: TextStyle(color: Colors.red)),
                     ),
                   ],
                 ),

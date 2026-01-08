@@ -10,7 +10,6 @@ import 'package:medical_calendar/widgets/recurrence_rule_picker.dart';
 import 'package:medical_calendar/widgets/recurrence_toggle.dart';
 import 'package:medical_calendar/widgets/start_date_picker.dart';
 import 'package:medical_calendar/widgets/time_range_form_field.dart';
-import 'package:medical_calendar/widgets/weekly_picker.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class CreateEventPage extends StatefulWidget {
@@ -66,7 +65,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
   int? dayOfMonth;
 
   RecurrenceEndType endType = RecurrenceEndType.never;
-  DateTime? recurrenceEndDate = DateTime.now();
+  DateTime? recurrenceEndDate;
   int? maxOccurrences = 1;
 
   @override
@@ -87,13 +86,13 @@ class _CreateEventPageState extends State<CreateEventPage> {
             const Divider(),
             StartDatePicker(
               startDate: startDate,
-              maxStartDate: endType == RecurrenceEndType.onDate ? recurrenceEndDate : null,
+              maxStartDate: isRecurring && endType == RecurrenceEndType.onDate
+                  ? recurrenceEndDate
+                  : null,
               onDateChanged: (d) => setState(() {
                 startDate = d;
 
-                if (endType == RecurrenceEndType.onDate &&
-                    recurrenceEndDate != null &&
-                    recurrenceEndDate!.isBefore(d)) {
+                if (recurrenceEndDate != null && recurrenceEndDate!.isBefore(d)) {
                   recurrenceEndDate = d;
                 }
               }),
@@ -108,7 +107,14 @@ class _CreateEventPageState extends State<CreateEventPage> {
             ),
 
             const Divider(),
-            RecurrenceToggle(value: isRecurring, onChanged: (v) => setState(() => isRecurring = v)),
+            RecurrenceToggle(
+              value: isRecurring,
+              onChanged: (v) => setState(() {
+                isRecurring = v;
+                recurrenceEndDate = recurrenceEndDate ?? startDate;
+                maxOccurrences = maxOccurrences ?? 1;
+              }),
+            ),
             const SizedBox(height: 12),
 
             if (isRecurring) ...[
@@ -116,20 +122,14 @@ class _CreateEventPageState extends State<CreateEventPage> {
                 interval: interval,
                 recurrenceType: recurrenceType,
                 dayOfMonth: dayOfMonth,
+                weekdays: weekdays,
                 onIntervalChanged: (v) => setState(() => interval = v),
                 onRecurrenceTypeChanged: (v) => setState(() => recurrenceType = v),
                 onDayOfMonthChanged: (v) => setState(() => dayOfMonth = v),
+                onWeekdaysChanged: (v) => setState(() => weekdays = v),
               ),
 
               const SizedBox(height: 12),
-              if (recurrenceType == RecurrenceType.weekly)
-                WeeklyPickerFormField(
-                  selectedDays: weekdays,
-                  onChanged: (v) => setState(() => weekdays = v),
-                ),
-
-              const SizedBox(height: 4),
-
               const Divider(),
               const SizedBox(height: 12),
 
@@ -227,7 +227,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
               type: recurrenceType,
               interval: interval,
               weekdays: weekdays.isEmpty ? null : weekdays,
-              dayOfMonth: dayOfMonth,
+              dayOfMonth: recurrenceType == RecurrenceType.monthly ? dayOfMonth : null,
               startDate: startDate,
               endDate: endType == RecurrenceEndType.onDate ? recurrenceEndDate : null,
               maxOccurrences: endType == RecurrenceEndType.afterOccurrences ? maxOccurrences : null,

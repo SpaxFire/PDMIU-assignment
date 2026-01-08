@@ -12,7 +12,6 @@ import 'package:medical_calendar/widgets/recurrence_rule_picker.dart';
 import 'package:medical_calendar/widgets/recurrence_toggle.dart';
 import 'package:medical_calendar/widgets/start_date_picker.dart';
 import 'package:medical_calendar/widgets/time_range_form_field.dart';
-import 'package:medical_calendar/widgets/weekly_picker.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 // This assumes you have a Riverpod provider like:
@@ -49,8 +48,8 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
   int? dayOfMonth;
   Set<int> weekdays = {};
   RecurrenceEndType endType = RecurrenceEndType.never;
-  DateTime? recurrenceEndDate = DateTime.now();
-  int maxOccurrences = 1;
+  DateTime? recurrenceEndDate;
+  int? maxOccurrences;
 
   @override
   void initState() {
@@ -126,7 +125,7 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
               onDateChanged: (d) => setState(() {
                 startDate = d;
 
-                if (endType == RecurrenceEndType.onDate && recurrenceEndDate!.isBefore(d)) {
+                if (recurrenceEndDate!.isBefore(d)) {
                   recurrenceEndDate = d;
                 }
               }),
@@ -141,7 +140,14 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
             ),
 
             const Divider(),
-            RecurrenceToggle(value: isRecurring, onChanged: (v) => setState(() => isRecurring = v)),
+            RecurrenceToggle(
+              value: isRecurring,
+              onChanged: (v) => setState(() {
+                isRecurring = v;
+                recurrenceEndDate = recurrenceEndDate ?? startDate;
+                maxOccurrences = maxOccurrences ?? 1;
+              }),
+            ),
             const SizedBox(height: 12),
 
             if (isRecurring) ...[
@@ -149,19 +155,14 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
                 interval: interval,
                 recurrenceType: recurrenceType,
                 dayOfMonth: dayOfMonth,
+                weekdays: weekdays,
                 onIntervalChanged: (v) => setState(() => interval = v),
                 onRecurrenceTypeChanged: (v) => setState(() => recurrenceType = v),
                 onDayOfMonthChanged: (v) => setState(() => dayOfMonth = v),
+                onWeekdaysChanged: (v) => setState(() => weekdays = v),
               ),
 
               const SizedBox(height: 12),
-              if (recurrenceType == RecurrenceType.weekly)
-                WeeklyPickerFormField(
-                  selectedDays: weekdays,
-                  onChanged: (v) => setState(() => weekdays = v),
-                ),
-
-              const SizedBox(height: 4),
               const Divider(),
               const SizedBox(height: 12),
 
@@ -231,7 +232,7 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
               type: recurrenceType,
               interval: interval,
               weekdays: weekdays.isEmpty ? null : weekdays,
-              dayOfMonth: dayOfMonth,
+              dayOfMonth: recurrenceType == RecurrenceType.monthly ? dayOfMonth : null,
               startDate: startDate!,
               endDate: endType == RecurrenceEndType.onDate ? recurrenceEndDate : null,
               maxOccurrences: endType == RecurrenceEndType.afterOccurrences ? maxOccurrences : null,

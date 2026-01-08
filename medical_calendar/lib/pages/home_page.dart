@@ -19,7 +19,7 @@ class HomePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Medical Calendar'),
+        title: const Text('Calendario Medico'),
         actions: [
           Tooltip(
             message: "Carica eventi dal web",
