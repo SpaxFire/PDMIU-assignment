@@ -36,5 +36,5 @@ Abilitando l'apposita opzione presente nella schermata principale del calendario
 - [dart_helper_utils](https://pub.dev/packages/dart_helper_utils) per la formattazione delle stringhe JSON
 - [intl](https://pub.dev/packages/intl) e [flutter_localizations](https://api.flutter.dev/flutter/flutter_localizations/flutter_localizations-library.html) per la gestione della localizzazione e formattazione delle date in italiano
 
-## Note sullo sviluppo
+## Note sull'implementazione
 Nella realizzazione delle pagine di creazione, visualizzazione e modifica degli eventi, sono stati utilizzati diversi widget di Flutter per creare un'interfaccia utente intuitiva e funzionale. In particolare, sono stati impiegati widget come `TextField` per l'inserimento del testo, `Switch` per l'attivazione della ricorrenza, `DropdownButton` per la selezione del tipo di ricorrenza e `ElevatedButton` per la conferma delle azioni. Inoltre, sono stati realizzati diversi widget, tra cui `DatePicker` e `TimePicker`, per la selezione delle date e degli orari degli eventi.
