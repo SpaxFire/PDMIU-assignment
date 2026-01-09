@@ -45,17 +45,22 @@ class HomePage extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.add),
-        onPressed: () async {
-          final event = await Navigator.of(
-            context,
-          ).push<Event>(MaterialPageRoute(builder: (_) => const CreateEventPage()));
+      floatingActionButton: Tooltip(
+        message: "Aggiungi nuovo evento",
+        child: FloatingActionButton(
+          child: Icon(Icons.add),
+          onPressed: () async {
+            final selectedDay = ref.read(selectedDayProvider) ?? DateTime.now();
 
-          if (event != null) {
-            ref.read(eventListProvider.notifier).createEvent(event);
-          }
-        },
+            final event = await Navigator.of(
+              context,
+            ).push<Event>(MaterialPageRoute(builder: (_) => CreateEventPage(selectedDay: selectedDay)));
+
+            if (event != null) {
+              ref.read(eventListProvider.notifier).createEvent(event);
+            }
+          },
+        ),
       ),
       body: eventState.isLoading
           ? const Center(child: CircularProgressIndicator())

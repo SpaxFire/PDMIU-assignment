@@ -30,75 +30,81 @@ class ViewEventPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Dettagli evento'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () {
-              // navigate to edit page
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => EditEventPage(eventId: event.id)),
-              );
-            },
+          Tooltip(
+            message: "Modifica evento",
+            child: IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () {
+                // navigate to edit page
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => EditEventPage(eventId: event.id)),
+                );
+              },
+            ),
           ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded),
-            onPressed: () async {
-              // Async-safe delete
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (dialogContext) => AlertDialog(
-                  title: const Text('Conferma eliminazione'),
-                  content: Text.rich(
-                    TextSpan(
-                      children: [
-                        const TextSpan(text: 'Sei sicuro di voler eliminare l\'evento '),
-                        TextSpan(
-                          text: event.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const TextSpan(text: '?'),
-                      ],
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(false),
-                      child: const Text('Annulla'),
-                    ),
-                    TextButton(
-                      onPressed: () => Navigator.of(dialogContext).pop(true),
-                      child: const Text('Elimina', style: TextStyle(color: Colors.red)),
-                    ),
-                  ],
-                ),
-              );
-
-              if (confirmed != true) return;
-
-              // Delete event
-              ref.read(eventListProvider.notifier).deleteEvent(event.id);
-
-              // Show snackbar safely
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
+          Tooltip(
+            message: "Elimina evento",
+            child: IconButton(
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: () async {
+                // Async-safe delete
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('Conferma eliminazione'),
                     content: Text.rich(
                       TextSpan(
                         children: [
-                          const TextSpan(text: 'Evento '),
+                          const TextSpan(text: 'Sei sicuro di voler eliminare l\'evento '),
                           TextSpan(
                             text: event.title,
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
-                          const TextSpan(text: ' eliminato'),
+                          const TextSpan(text: '?'),
                         ],
                       ),
                     ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        child: const Text('Annulla'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                        child: const Text('Elimina', style: TextStyle(color: Colors.red)),
+                      ),
+                    ],
                   ),
                 );
-                Navigator.of(context).pop(); // go back
-              }
-            },
+
+                if (confirmed != true) return;
+
+                // Delete event
+                ref.read(eventListProvider.notifier).deleteEvent(event.id);
+
+                // Show snackbar safely
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text.rich(
+                        TextSpan(
+                          children: [
+                            const TextSpan(text: 'Evento '),
+                            TextSpan(
+                              text: event.title,
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            const TextSpan(text: ' eliminato'),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                  Navigator.of(context).pop(); // go back
+                }
+              },
+            ),
           ),
         ],
       ),

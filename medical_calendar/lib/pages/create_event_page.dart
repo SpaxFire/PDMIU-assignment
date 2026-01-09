@@ -13,7 +13,9 @@ import 'package:medical_calendar/widgets/time_range_form_field.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class CreateEventPage extends StatefulWidget {
-  const CreateEventPage({super.key});
+  final DateTime selectedDay;
+
+  const CreateEventPage({super.key, required this.selectedDay});
 
   @override
   State<CreateEventPage> createState() => _CreateEventPageState();
@@ -33,6 +35,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
     _titleController = TextEditingController();
     _descriptionController = TextEditingController();
 
+    startDate = widget.selectedDay;
     dayOfMonth = DateTime.now().day;
   }
 
@@ -51,7 +54,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
   String title = '';
   String? description;
 
-  DateTime startDate = DateTime.now();
+  late DateTime startDate;
 
   TimeOfDay? startTime;
   TimeOfDay? endTime;
