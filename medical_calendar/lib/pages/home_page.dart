@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:medical_calendar/pages/create_event_page.dart';
 import 'package:medical_calendar/utils/formatting.dart';
+import 'package:medical_calendar/widgets/evento_count_widget.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import 'package:medical_calendar/widgets/event_viewer.dart';
@@ -22,7 +23,7 @@ class HomePage extends ConsumerWidget {
         title: const Text('Calendario Medico'),
         actions: [
           Tooltip(
-            message: "Carica eventi dal web",
+            message: "Scarica eventi dal web",
             child: IconButton(
               icon: const Icon(Icons.cloud_download_outlined),
               onPressed: () {
@@ -32,8 +33,8 @@ class HomePage extends ConsumerWidget {
           ),
           Tooltip(
             message: ref.read(isResponsiveProvider.notifier).state
-                ? 'Disabilita modalità responsiva'
-                : 'Abilita modalità responsiva',
+                ? 'Disattiva modalità responsiva'
+                : 'Attiva modalità responsiva',
             child: IconButton(
               icon: const Icon(Icons.aspect_ratio),
               onPressed: () {
@@ -64,7 +65,13 @@ class HomePage extends ConsumerWidget {
       ),
       body: eventState.isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _buildCalendarBody(context, ref),
+          : Stack(
+              children: [
+                _buildCalendarBody(context, ref),
+
+                Positioned(left: 12, bottom: 12, child: EventCountWidget()),
+              ],
+            ),
     );
   }
 }

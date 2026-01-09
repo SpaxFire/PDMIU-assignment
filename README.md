@@ -7,6 +7,8 @@
 Il **calendario medico** consiste in una applicazione flutter utilizzabile sia da pazienti che da dottori per l'organizzazione di piani terapeutici (ad esempio farmaci o trattamenti) ed eventuali eventi sanitari (ad esempio visite mediche o prenotazioni) attraverso la creazione, modifica ed eliminazione dei relativi eventi, ciascuno dotato di titolo e descrizione. È inoltre possibile specificare diverse caratteristiche dell’evento, quali l’orario, la ricorrenza (frequenza di occorrenza dell’evento) e l’eventuale termine dell’evento (a una data specifica o dopo un determinato numero di ricorrenze). Infine, è possibile scaricare da un server remoto un esempio di piano terapeutico e abilitare una modalità di funzionamento responsiva del calendario.
 
 ## Utilizzo
+
+
 ### Creazione di un evento
 Premendo il tasto + presente nella schermata principale del calendario, l'utente sarà reinderizzato alla pagina di creazione dell'evento, dove sarà possibile specificarne il titolo (obbligatorio), la descrizione e l'orario (puntuale o come intervallo di inizio e fine). Sarà inoltre possibile, nel caso in cui l'interruttore sia attivato, specificare la periodicità e il tipo della ricorrenza (giornaliera, settimanale, mensile o annuale) e l'eventuale termine (ad una data specifica o dopo un determinato numero di ricorrenze) dell'evento. Una volta compilati i campi desiderati, premendo il tasto "Crea evento" l'evento verrà creato e visualizzato nel calendario.
 

@@ -25,6 +25,14 @@ final eventListProvider = StateNotifierProvider<EventList, EventListState>((ref)
   return notifier;
 });
 
+// This provider gives access to the count of events in the list
+// It depends on eventListProvider and only notifies listeners when the count changes
+final eventCountProvider = Provider<int>((ref) {
+  final eventList = ref.watch(eventListProvider);
+  debugPrint('Creating eventCountProvider with count ${eventList.events.length}');
+  return eventList.events.length;
+});
+
 // This provider gives access to a specific event by its ID
 // This allows us to watch individual events and only rebuild widgets when those items change
 final eventByIdProvider = Provider.family<Event?, String>((ref, id) {
