@@ -33,12 +33,48 @@ class TimeRangeFormField extends FormField<TimeRange> {
                  startTime: field.value?.start,
                  endTime: field.value?.end,
                  onStartChanged: (t) {
-                   field.didChange(TimeRange(start: t, end: field.value?.end));
+                   final currentEnd = field.value?.end;
+
+                   TimeOfDay? newEnd = currentEnd;
+
+                   if (t == null) {
+                     newEnd = null;
+                   } else if (currentEnd != null) {
+                     final startMinutes = t.hour * 60 + t.minute;
+                     final endMinutes = currentEnd.hour * 60 + currentEnd.minute;
+
+                     if (endMinutes < startMinutes) {
+                       newEnd = t; // clamp end to start
+                     }
+                   }
+
+                   field.didChange(TimeRange(start: t, end: newEnd));
                    onStartChanged(t);
+                   onEndChanged(newEnd);
                  },
-                 onEndChanged: (t) {
-                   field.didChange(TimeRange(start: field.value?.start, end: t));
-                   onEndChanged(t);
+
+                 onEndChanged: (picked) {
+                   if (picked == null) {
+                     field.didChange(TimeRange(start: field.value?.start, end: null));
+                     onEndChanged(null);
+                     return;
+                   }
+
+                   final start = field.value?.start;
+                   if (start != null) {
+                     final pickedMinutes = picked.hour * 60 + picked.minute;
+                     final startMinutes = start.hour * 60 + start.minute;
+
+                     if (pickedMinutes < startMinutes) {
+                       // force endTime to startTime in case someone picks an invalid end time (before start time)
+                       field.didChange(TimeRange(start: start, end: start));
+                       onEndChanged(start);
+                       return;
+                     }
+                   }
+
+                   field.didChange(TimeRange(start: field.value?.start, end: picked));
+                   onEndChanged(picked);
                  },
                ),
                if (field.hasError)

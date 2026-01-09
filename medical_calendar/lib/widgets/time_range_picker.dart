@@ -17,10 +17,17 @@ class TimeRangePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasStartTime = startTime != null; // Enable end time only if start time is set
+
     return Column(
       children: [
         TimeTile(label: 'Orario inizio', time: startTime, onPick: onStartChanged),
-        TimeTile(label: 'Orario fine (opzionale)', time: endTime, onPick: onEndChanged),
+        TimeTile(
+          label: 'Orario fine (opzionale)',
+          time: endTime,
+          enabled: hasStartTime,
+          onPick: onEndChanged,
+        ),
       ],
     );
   }

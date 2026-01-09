@@ -189,7 +189,7 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("Il campo titolo è obbligatorio")));
+      ).showSnackBar(SnackBar(content: Text('Correggi gli errori nel modulo prima di salvare')));
       return;
     }
 

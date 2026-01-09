@@ -26,7 +26,7 @@ class RecurrenceEndPicker extends StatelessWidget {
   final ValueChanged<DateTime>? onDateChanged;
   final ValueChanged<int>? onOccurrencesChanged;
 
-  final double fontSize = kIsWeb ? 16 : 12;
+  final double fontSize = kIsWeb ? 16 : 16;
 
   @override
   Widget build(BuildContext context) {
@@ -70,13 +70,7 @@ class RecurrenceEndPicker extends StatelessWidget {
               horizontal: -4, // reduce horizontal space around radio
             ),
             contentPadding: EdgeInsets.zero,
-            title: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Dopo', style: TextStyle(fontSize: fontSize)),
-                Flexible(child: _inlineOccurrencesStepper()),
-              ],
-            ),
+            title: Wrap(children: [Flexible(child: _inlineOccurrencesStepper())]),
             value: RecurrenceEndType.afterOccurrences,
             groupValue: endType,
             onChanged: (v) => v != null ? onEndTypeChanged(v) : null,
@@ -126,8 +120,11 @@ class RecurrenceEndPicker extends StatelessWidget {
       ignoring: !enabled,
       child: Opacity(
         opacity: enabled ? 1 : 0.4,
-        child: Row(
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 4,
           children: [
+            Text('Dopo', style: TextStyle(fontSize: fontSize)),
             IconButton(
               icon: const Icon(Icons.remove),
               onPressed: enabled && current > 1 ? () => onOccurrencesChanged?.call(current - 1) : null,
