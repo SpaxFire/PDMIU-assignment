@@ -26,6 +26,7 @@ class RecurrenceEndPicker extends StatelessWidget {
   final ValueChanged<DateTime>? onDateChanged;
   final ValueChanged<int>? onOccurrencesChanged;
 
+  // adjust font size based on platform (to decide later if needed)
   final double fontSize = kIsWeb ? 16 : 16;
 
   @override
