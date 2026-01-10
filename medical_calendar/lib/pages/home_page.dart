@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:medical_calendar/pages/create_event_page.dart';
 import 'package:medical_calendar/utils/formatting.dart';
-import 'package:medical_calendar/widgets/evento_count_widget.dart';
+import 'package:medical_calendar/widgets/event_count_widget.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import 'package:medical_calendar/widgets/event_viewer.dart';

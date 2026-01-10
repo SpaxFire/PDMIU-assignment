@@ -71,7 +71,7 @@ class RecurrenceEndPicker extends StatelessWidget {
               horizontal: -4, // reduce horizontal space around radio
             ),
             contentPadding: EdgeInsets.zero,
-            title: Wrap(children: [Flexible(child: _inlineOccurrencesStepper())]),
+            title: Wrap(children: [_inlineOccurrencesStepper()]),
             value: RecurrenceEndType.afterOccurrences,
             groupValue: endType,
             onChanged: (v) => v != null ? onEndTypeChanged(v) : null,
