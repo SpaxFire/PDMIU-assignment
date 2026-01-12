@@ -125,7 +125,7 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
               onDateChanged: (d) => setState(() {
                 startDate = d;
 
-                if (recurrenceEndDate!.isBefore(d)) {
+                if (recurrenceEndDate != null && recurrenceEndDate!.isBefore(d)) {
                   recurrenceEndDate = d;
                 }
               }),

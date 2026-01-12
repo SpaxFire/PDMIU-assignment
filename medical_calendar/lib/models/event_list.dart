@@ -17,8 +17,13 @@ import 'package:path_provider/path_provider.dart' as pathprovider;
 class EventList extends StateNotifier<EventListState> {
   EventList() : super(EventListState.initial());
 
+  bool _initialized = false; // safe-guard to ensure initialize() is called only once
+
   /// Called once at startup
   Future<void> initialize() async {
+    if (_initialized) return;
+    _initialized = true;
+
     if (kIsWeb) {
       // Web: start empty
       debugPrint('Running on web: starting with empty event list');
@@ -49,19 +54,22 @@ class EventList extends StateNotifier<EventListState> {
 
   // Called explicitly by the button in the homepage
   Future<void> loadFromWeb() async {
-    state = EventListState(isLoading: true, events: state.events);
+    state = EventListState(isLoading: true, events: state.events); // set loading state
 
-    final data = await _loadFromUrl();
-    dynamic json = jsonDecode(data);
-    List<dynamic> jsonEventList = json as List<dynamic>;
-    final jsonEventListOfObjects = jsonEventList.cast<Map<String, dynamic>>();
-    final eventList = jsonEventListOfObjects.map((jsonItem) => Event.fromJson(jsonItem)).toList();
+    try {
+      final data = await _loadFromUrl();
+      final List<dynamic> json = jsonDecode(data);
 
-    debugPrint("Parsed ${eventList.length} events from web");
+      final eventList = json.cast<Map<String, dynamic>>().map(Event.fromJson).toList();
 
-    state = EventListState(isLoading: false, events: eventList);
+      state = EventListState(isLoading: false, events: eventList); // reset loading state
+      _persistState();
+    } catch (e) {
+      debugPrint('Failed to load from web: $e');
 
-    _persistState();
+      // reset loading state
+      state = EventListState(isLoading: false, events: state.events);
+    }
   }
 
   Future<String> _loadFromUrl() async {
@@ -100,13 +108,13 @@ class EventList extends StateNotifier<EventListState> {
   }
 
   void createEvent(Event event) {
-    debugPrint('Created event: ${event.toJson().encodedJsonString}');
+    debugPrint('Created event: ${event.title}');
     state = EventListState(isLoading: false, events: [...state.events, event]);
     _persistState();
   }
 
   void updateEvent(Event updatedEvent) {
-    debugPrint('Updated event: ${updatedEvent.toJson().encodedJsonString}}');
+    debugPrint('Updated event: ${updatedEvent.title}');
     state = EventListState(
       isLoading: false,
       events: [

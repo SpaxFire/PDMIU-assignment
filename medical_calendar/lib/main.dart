@@ -13,7 +13,7 @@ void main() async {
 
 class MainApp extends ConsumerWidget {
   const MainApp({super.key});
-  final themeColor = Colors.green;
+  final themeColor = Colors.green; // custom color scheme seed color
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

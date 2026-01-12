@@ -21,7 +21,6 @@ final appNameProvider = Provider((ref) {
 
 final eventListProvider = StateNotifierProvider<EventList, EventListState>((ref) {
   final notifier = EventList();
-  notifier.initialize();
   return notifier;
 });
 
@@ -54,7 +53,7 @@ final rangeSelectionModeProvider = StateProvider<RangeSelectionMode>(
 final calendarFormatProvider = StateProvider<CalendarFormat>((ref) => CalendarFormat.month);
 
 final monthEventsProvider = Provider<LinkedHashMap<DateTime, List<Event>>>((ref) {
-  final events = ref.watch(eventListProvider);
+  final events = ref.watch(eventListProvider.select((state) => state.events));
   final focusedDay = ref.watch(focusedDayProvider);
 
   final firstDay = DateTime(focusedDay.year, focusedDay.month, 1);
@@ -68,7 +67,7 @@ final monthEventsProvider = Provider<LinkedHashMap<DateTime, List<Event>>>((ref)
   }
 
   // Assign events to days
-  for (final event in events.events) {
+  for (final event in events) {
     for (var day = firstDay; !day.isAfter(lastDay); day = day.add(const Duration(days: 1))) {
       if (occursOn(event, day)) {
         map[day]!.add(event);
