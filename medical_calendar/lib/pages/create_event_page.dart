@@ -36,7 +36,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
     _descriptionController = TextEditingController();
 
     startDate = widget.selectedDay;
-    dayOfMonth = DateTime.now().day;
+    dayOfMonth = widget.selectedDay.day;
   }
 
   // This method is guaranteed to be called exactly once, when the state object is being disposed.
@@ -94,6 +94,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
                   : null,
               onDateChanged: (d) => setState(() {
                 startDate = d;
+                dayOfMonth = d.day;
 
                 if (recurrenceEndDate != null && recurrenceEndDate!.isBefore(d)) {
                   recurrenceEndDate = d;
