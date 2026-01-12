@@ -47,9 +47,10 @@ class EventList extends StateNotifier<EventListState> {
     final jsonEventListOfObjects = jsonEventList.cast<Map<String, dynamic>>();
     final cachedEvents = jsonEventListOfObjects.map((jsonItem) => Event.fromJson(jsonItem)).toList();
 
-    debugPrint("Parsed ${cachedEvents.length} events from cache file");
-
     state = EventListState(isLoading: false, events: cachedEvents);
+    debugPrint(
+      "Parsed ${cachedEvents.length} events from cache file:\n${state.events.map((e) => e.toJson().encodedJsonString).toList()}",
+    );
   }
 
   // Called explicitly by the button in the homepage
