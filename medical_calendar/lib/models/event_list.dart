@@ -127,8 +127,13 @@ class EventList extends StateNotifier<EventListState> {
   }
 
   void deleteEvent(String id) {
-    debugPrint('Deleted event with id: $id');
-    state = EventListState(isLoading: false, events: state.events.where((e) => e.id != id).toList());
-    _persistState();
+    final eventToDelete = state.events.firstWhereOrNull((e) => e.id == id);
+    if (eventToDelete != null) {
+      debugPrint('Deleted event: ${eventToDelete.title}');
+      state = EventListState(isLoading: false, events: state.events.where((e) => e.id != id).toList());
+      _persistState();
+    } else {
+      debugPrint('Event with id $id not found');
+    }
   }
 }
