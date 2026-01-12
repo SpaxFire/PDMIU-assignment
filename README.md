@@ -4,7 +4,7 @@
 
 ### Descrizione
 
-Il **calendario medico** consiste in una applicazione flutter utilizzabile sia da pazienti che da dottori per l'organizzazione di piani terapeutici (ad esempio farmaci o trattamenti) ed eventuali eventi sanitari (ad esempio visite mediche o prenotazioni) attraverso la creazione, modifica ed eliminazione dei relativi eventi, permettendo di specificarne diverse caratteristiche, come l’orario, la frequenza di occorrenza e la fine. Infine, è possibile scaricare da un server remoto un esempio di piano terapeutico e abilitare una modalità di funzionamento responsiva del calendario.
+Il **calendario medico** consiste in una applicazione flutter utilizzabile sia da pazienti che da dottori per l'organizzazione di piani terapeutici (ad esempio farmaci o trattamenti) ed eventuali appuntamenti sanitari (ad esempio visite mediche o prenotazioni) attraverso la creazione, modifica ed eliminazione dei relativi eventi, permettendo di specificarne diverse caratteristiche, come l’orario, la frequenza di occorrenza e la fine. Infine, è possibile scaricare da un server remoto un esempio di piano terapeutico e abilitare una modalità di funzionamento responsiva del calendario.
 
 ## Utilizzo
 L'applicazione si presenta con una schermata principale contenente un calendario mensile, che mostra gli eventi programmati per ciascun giorno e tre pulsanti: uno per la creazione di un nuovo evento, uno per il download di un piano terapeutico dal server remoto e uno per l'attivazione della modalità responsiva del calendario.
