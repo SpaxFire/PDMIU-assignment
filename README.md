@@ -31,6 +31,7 @@ Abilitando l'apposita opzione presente nella schermata principale del calendario
 - [table_calendar](https://pub.dev/packages/table_calendar) come base per il widget calendario
 - [uuid](https://pub.dev/packages/uuid) per la generazione di identificativi univoci per gli eventi
 - [flutter_riverpod](https://pub.dev/packages/flutter_riverpod) per la gestione dello stato all'interno dell'applicazione
+- [shared_preferences](https://pub.dev/packages/shared_preferences) per la gestione delle preferenze utente
 - [http](https://pub.dev/packages/http) per la gestione delle richieste HTTP al server remoto, realizzato tramite una [repository GitHub](https://github.com/SpaxFire/PDMIU-assignment-API)
 - [path_provider](https://pub.dev/packages/path_provider) per la gestione del salvataggio locale dei dati
 - [dart_helper_utils](https://pub.dev/packages/dart_helper_utils) per la formattazione delle stringhe JSON
