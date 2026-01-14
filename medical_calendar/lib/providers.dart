@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:medical_calendar/models/event_list_state.dart';
 import 'package:medical_calendar/utils/event_sort.dart';
+import 'package:medical_calendar/utils/preferences_service.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import 'package:medical_calendar/models/event.dart';
@@ -50,7 +51,29 @@ final rangeSelectionModeProvider = StateProvider<RangeSelectionMode>(
   (ref) => RangeSelectionMode.toggledOff,
 );
 
-final calendarFormatProvider = StateProvider<CalendarFormat>((ref) => CalendarFormat.month);
+// Calendar format provider with persistence
+final calendarFormatProvider = StateNotifierProvider<CalendarFormatNotifier, CalendarFormat>((ref) {
+  return CalendarFormatNotifier();
+});
+
+// StateNotifier to manage calendar format with persistence
+class CalendarFormatNotifier extends StateNotifier<CalendarFormat> {
+  CalendarFormatNotifier() : super(CalendarFormat.month) {
+    _loadFormat();
+  }
+
+  // Load the saved format from preferences
+  Future<void> _loadFormat() async {
+    final format = await PreferencesService.loadCalendarFormat();
+    state = format;
+  }
+
+  // Update the format and save to preferences
+  Future<void> setFormat(CalendarFormat format) async {
+    state = format;
+    await PreferencesService.saveCalendarFormat(format);
+  }
+}
 
 final monthEventsProvider = Provider<LinkedHashMap<DateTime, List<Event>>>((ref) {
   final events = ref.watch(eventListProvider.select((state) => state.events));

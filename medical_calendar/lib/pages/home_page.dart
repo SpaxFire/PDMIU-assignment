@@ -169,7 +169,7 @@ Widget _buildCalendarBody(BuildContext context, WidgetRef ref) {
                   ref.read(rangeSelectionModeProvider.notifier).state = RangeSelectionMode.toggledOn;
                 },
                 onFormatChanged: (format) {
-                  ref.read(calendarFormatProvider.notifier).state = format;
+                  ref.read(calendarFormatProvider.notifier).setFormat(format);
                 },
                 onPageChanged: (focused) {
                   ref.read(focusedDayProvider.notifier).state = focused;
