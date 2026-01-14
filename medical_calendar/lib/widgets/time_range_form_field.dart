@@ -3,12 +3,12 @@ import 'package:medical_calendar/widgets/time_range_picker.dart';
 
 class TimeRangeFormField extends FormField<TimeRange> {
   TimeRangeFormField({
-    super.key, // <-- super parameter
+    super.key,
     required TimeOfDay? startTime,
     required TimeOfDay? endTime,
     required void Function(TimeOfDay?) onStartChanged,
     required void Function(TimeOfDay?) onEndChanged,
-    super.onSaved, // <-- super parameter
+    super.onSaved,
     AutovalidateMode autovalidateMode = AutovalidateMode.disabled,
   }) : super(
          initialValue: TimeRange(start: startTime, end: endTime),

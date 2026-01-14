@@ -14,9 +14,6 @@ import 'package:medical_calendar/widgets/start_date_picker.dart';
 import 'package:medical_calendar/widgets/time_range_form_field.dart';
 import 'package:table_calendar/table_calendar.dart';
 
-// This assumes you have a Riverpod provider like:
-// final eventProviderById = Provider.family<Event?, String>((ref, id) => ...);
-
 class EditEventPage extends ConsumerStatefulWidget {
   final String eventId;
 

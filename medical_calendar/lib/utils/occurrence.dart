@@ -97,7 +97,7 @@ int countWeeklyOccurrencesUpTo(Event event, DateTime target) {
   DateTime cursor = start;
 
   while (!cursor.isAfter(target)) {
-    // verifica intervallo settimanale
+    // verify if cursor week matches the interval
     final weeksDiff = weeksBetween(start, cursor);
     if (weeksDiff % rule.interval == 0 && weekdays.contains(cursor.weekday)) {
       count++;
