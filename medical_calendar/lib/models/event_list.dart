@@ -88,7 +88,7 @@ class EventList extends StateNotifier<EventListState> {
     return response.body;
   }
 
-  void _persistState() async {
+  Future<void> _persistState() async {
     if (!kIsWeb) {
       debugPrint("Persisting state to local file events_cache.json");
       final dir = await pathprovider.getApplicationDocumentsDirectory();

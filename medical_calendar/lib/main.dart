@@ -11,12 +11,29 @@ void main() async {
   runApp(const ProviderScope(child: MainApp()));
 }
 
-class MainApp extends ConsumerWidget {
+class MainApp extends ConsumerStatefulWidget {
   const MainApp({super.key});
-  final themeColor = Colors.green; // custom color scheme seed color
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends ConsumerState<MainApp> {
+  @override
+  void initState() {
+    super.initState();
+
+    // Safe: schedule after first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(eventListProvider.notifier).initialize();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final eventState = ref.watch(eventListProvider);
+    final themeColor = Colors.green;
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: ref.watch(appNameProvider),
@@ -32,7 +49,9 @@ class MainApp extends ConsumerWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: themeColor, brightness: Brightness.light),
         appBarTheme: AppBarTheme(backgroundColor: themeColor, surfaceTintColor: themeColor),
       ),
-      home: const HomePage(),
+      home: eventState.isLoading
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : const HomePage(),
     );
   }
 }

@@ -222,7 +222,7 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
       id: widget.eventId,
       title: _titleController.text.trim(),
       description: _descriptionController.text.isEmpty ? null : _descriptionController.text,
-      date: startDate!,
+      date: normalize(startDate!),
       time: startTime != null ? EventTime(start: startTime!, end: endTime) : null,
       recurrence: isRecurring
           ? RecurrenceRule(
@@ -230,8 +230,8 @@ class _EditEventPageState extends ConsumerState<EditEventPage> {
               interval: interval,
               weekdays: weekdays.isEmpty ? null : weekdays,
               dayOfMonth: recurrenceType == RecurrenceType.monthly ? dayOfMonth : null,
-              startDate: startDate!,
-              endDate: endType == RecurrenceEndType.onDate ? recurrenceEndDate : null,
+              startDate: normalize(startDate!),
+              endDate: endType == RecurrenceEndType.onDate ? normalize(recurrenceEndDate!) : null,
               maxOccurrences: endType == RecurrenceEndType.afterOccurrences ? maxOccurrences : null,
             )
           : null,

@@ -224,7 +224,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
       id: UniqueKey().toString(),
       title: title,
       description: description,
-      date: startDate,
+      date: normalize(startDate),
       time: startTime != null ? EventTime(start: startTime!, end: endTime) : null,
       recurrence: isRecurring
           ? RecurrenceRule(
@@ -232,8 +232,8 @@ class _CreateEventPageState extends State<CreateEventPage> {
               interval: interval,
               weekdays: weekdays.isEmpty ? null : weekdays,
               dayOfMonth: recurrenceType == RecurrenceType.monthly ? dayOfMonth : null,
-              startDate: startDate,
-              endDate: endType == RecurrenceEndType.onDate ? recurrenceEndDate : null,
+              startDate: normalize(startDate),
+              endDate: endType == RecurrenceEndType.onDate ? normalize(recurrenceEndDate!) : null,
               maxOccurrences: endType == RecurrenceEndType.afterOccurrences ? maxOccurrences : null,
             )
           : null,
