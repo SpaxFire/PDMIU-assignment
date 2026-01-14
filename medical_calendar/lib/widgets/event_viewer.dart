@@ -63,13 +63,14 @@ class EventViewer extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 6.0),
                     child: SizedBox(
-                      width: 90,
+                      width: kIsWeb ? 110 : 90,
                       child: Text(
                         textAlign: TextAlign.center,
                         event.time == null ? '' : formatEventTime(context, event),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: foregroundColor,
                           fontWeight: FontWeight.bold,
+                          fontSize: kIsWeb ? 16 : 12,
                           fontStyle: isAllDay ? FontStyle.italic : FontStyle.normal,
                         ),
                       ),
