@@ -40,7 +40,35 @@ final eventByIdProvider = Provider.family<Event?, String>((ref, id) {
   return eventList.events.firstWhereOrNull((e) => e.id == id);
 });
 
-final isResponsiveProvider = StateProvider<bool>((ref) => false);
+// IsResponsive provider with persistence
+final isResponsiveProvider = StateNotifierProvider<IsResponsiveNotifier, bool>((ref) {
+  return IsResponsiveNotifier();
+});
+
+// StateNotifier to manage isResponsive with persistence
+class IsResponsiveNotifier extends StateNotifier<bool> {
+  IsResponsiveNotifier() : super(false) {
+    _loadIsResponsive();
+  }
+
+  // Load the saved isResponsive value from preferences
+  Future<void> _loadIsResponsive() async {
+    final isResponsive = await PreferencesService.loadIsResponsive();
+    state = isResponsive;
+  }
+
+  // Toggle isResponsive and save to preferences
+  Future<void> toggle() async {
+    state = !state;
+    await PreferencesService.saveIsResponsive(state);
+  }
+
+  // Set isResponsive to a specific value and save to preferences
+  Future<void> setValue(bool value) async {
+    state = value;
+    await PreferencesService.saveIsResponsive(value);
+  }
+}
 
 final focusedDayProvider = StateProvider<DateTime>((ref) => DateTime.now());
 final selectedDayProvider = StateProvider<DateTime?>((ref) => DateTime.now());

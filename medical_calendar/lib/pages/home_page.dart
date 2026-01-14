@@ -41,15 +41,13 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
           ),
           Tooltip(
-            message: ref.read(isResponsiveProvider.notifier).state
+            message: ref.watch(isResponsiveProvider)
                 ? 'Disattiva modalità responsiva'
                 : 'Attiva modalità responsiva',
             child: IconButton(
               icon: const Icon(Icons.aspect_ratio),
               onPressed: () {
-                ref.read(isResponsiveProvider.notifier).state = !ref
-                    .read(isResponsiveProvider.notifier)
-                    .state;
+                ref.read(isResponsiveProvider.notifier).toggle();
               },
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:table_calendar/table_calendar.dart';
 
 class PreferencesService {
   static const String _calendarFormatKey = 'calendar_format';
+  static const String _isResponsiveKey = 'is_responsive';
 
   /// Save the calendar format to preferences
   static Future<void> saveCalendarFormat(CalendarFormat format) async {
@@ -25,6 +26,19 @@ class PreferencesService {
       (format) => format.name == formatString,
       orElse: () => CalendarFormat.month,
     );
+  }
+
+  /// Save the isResponsive mode to preferences
+  static Future<void> saveIsResponsive(bool isResponsive) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_isResponsiveKey, isResponsive);
+  }
+
+  /// Load the isResponsive mode from preferences
+  /// Returns false as default if not found
+  static Future<bool> loadIsResponsive() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_isResponsiveKey) ?? false;
   }
 
   /// Clear all preferences
