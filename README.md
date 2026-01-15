@@ -39,3 +39,7 @@ Abilitando l'apposita opzione presente nella schermata principale del calendario
 
 ## Note sull'implementazione
 Nella realizzazione delle pagine di creazione, visualizzazione e modifica degli eventi, sono stati utilizzati diversi widget di Flutter per creare un'interfaccia utente. In particolare, sono stati impiegati widget come `TextField` per l'inserimento del testo, `Switch` per l'attivazione della ricorrenza, `DropdownButton` per la selezione del tipo di ricorrenza e `ElevatedButton` per la conferma delle azioni. Inoltre, sono stati realizzati diversi widget, tra cui `DatePicker` e `TimePicker`, per la selezione delle date e degli orari degli eventi.
+
+## Cose da aggiungere
+- se la larghezza lo permette, lista degli eventi a dx del calendario con LayoutBuilder
+- Notifiche per gli eventi
